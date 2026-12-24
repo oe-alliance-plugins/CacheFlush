@@ -1,0 +1,16 @@
+<setupxml>
+	<setup key="CacheFlush" title="Setup CacheFlush">
+		<item level="0" text="Enable CacheFlush" description="Clears the cache of the kernel at regular intervals. Most boxes do not need this: the kernel frees the cache when memory is needed. It can help on old boxes with little memory or with driver problems.">config.plugins.CacheFlush.enable</item>
+		<item level="0" text="Auto timeout" description="Time between two runs." requires="config.plugins.CacheFlush.enable">config.plugins.CacheFlush.timeout</item>
+		<item level="0" text="Clear by free memory" description="Clear every time, or only when less than this part of the memory is free." requires="config.plugins.CacheFlush.enable">config.plugins.CacheFlush.limit</item>
+		<item level="0" text="Not during recording or timeshift" description="Leave out the automatic run while a recording or timeshift is active." requires="config.plugins.CacheFlush.enable">config.plugins.CacheFlush.pause</item>
+		<item level="0" text="Cache drop type" description="Pagecache: contents of files. Dentries and inodes: names and properties of files. Also used by the blue button.">config.plugins.CacheFlush.type</item>
+		<item level="0" text="Clean &quot;dirty&quot; cache too" description="Write changed data to the disk first, so that more can be cleared. This can wake up a sleeping hard disk.">config.plugins.CacheFlush.sync</item>
+		<item level="0" text="Show info on screen" description="Show a short message after each automatic run." requires="config.plugins.CacheFlush.enable">config.plugins.CacheFlush.scrinfo</item>
+		<item level="0" text="Time of info message" description="How long the message is shown." conditional="(config.plugins.CacheFlush.enable.value and config.plugins.CacheFlush.scrinfo.value) or config.plugins.CacheFlush.warn.value != '0'">config.plugins.CacheFlush.timescrinfo</item>
+		<item level="0" text="Warn about little memory" description="Show a message when less than this part of the memory is available. Also works when CacheFlush is off.">config.plugins.CacheFlush.warn</item>
+		<item level="0" text="Record the memory" description="Record the available memory and the memory of enigma2 for one day. The information page shows if the memory keeps falling. Also works when CacheFlush is off.">config.plugins.CacheFlush.history</item>
+		<item level="0" text="Uncached memory size" description="Memory the kernel always keeps free (min_free_kbytes). Default leaves the value of the kernel unchanged. Only values that suit the memory of the box are offered." requires="config.plugins.CacheFlush.enable">config.plugins.CacheFlush.uncached</item>
+		<item level="0" text="Display plugin in" description="Where the plugin is shown. Used after a restart of enigma2.">config.plugins.CacheFlush.where</item>
+	</setup>
+</setupxml>

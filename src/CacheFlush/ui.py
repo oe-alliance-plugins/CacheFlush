@@ -1,397 +1,218 @@
-# for localized messages
-from . import _
+# The screens, loaded when the plugin is opened.
+from enigma import gRGB
 
-from Screens.Screen import Screen
-from Components.ConfigList import ConfigListScreen
-from Components.config import ConfigYesNo, ConfigSelection, ConfigInteger, config, getConfigListEntry
-from Components.ActionMap import ActionMap
+from Components.ActionMap import HelpableActionMap
 from Components.Label import Label
-from os import system
-from enigma import eTimer, getDesktop
 from Components.ProgressBar import ProgressBar
+from Components.Sources.StaticText import StaticText
+from Screens.HelpMenu import HelpableScreen
+from Screens.MessageBox import MessageBox
+from Screens.Screen import Screen
+from Screens.Setup import Setup
 
-from .plugin import VERSION
-
-HD = False
-if getDesktop(0).size().width() >= 1280:
-	HD = True
-
-config.plugins.CacheFlush.enable = ConfigYesNo(default=False)
-config.plugins.CacheFlush.type = ConfigSelection(default="3", choices=[("1", _("pagecache")), ("2", _("dentries and inodes")), ("3", _("pagecache, dentries and inodes"))])
-config.plugins.CacheFlush.sync = ConfigYesNo(default=False)
-
-NGETTEXT = False
-try:  # can be used ngettext ?
-	ngettext("%d minute", "%d minutes", 5)
-	NGETTEXT = True
-except Exception as e:
-	print("[CacheFlush] ngettext is not supported:", e)
-choicelist = []
-for i in range(5, 151, 5):
-	if NGETTEXT:
-		choicelist.append(("%d" % i, ngettext("%d minute", "%d minutes", i) % i))
-	else:
-		choicelist.append(("%d" % i))
-config.plugins.CacheFlush.timeout = ConfigSelection(default="30", choices=choicelist)
-config.plugins.CacheFlush.scrinfo = ConfigYesNo(default=True)
-choicelist = []
-for i in range(1, 11):
-	if NGETTEXT:
-		choicelist.append(("%d" % i, ngettext("%d second", "%d seconds", i) % i))
-	else:
-		choicelist.append(("%d" % i))
-config.plugins.CacheFlush.timescrinfo = ConfigSelection(default="10", choices=choicelist)
-choicelist = [("0", _("Default")),]
-for i in range(1, 21):
-	choicelist.append(("%d" % i, "%d kB" % (1024 * i)))
-config.plugins.CacheFlush.uncached = ConfigSelection(default="1", choices=choicelist)
-config.plugins.CacheFlush.free_default = ConfigInteger(default=0, limits=(0, 9999999999))
-cfg = config.plugins.CacheFlush
-
-# display mem, used, free and progressbar
-ALL = 0x17
+from . import PluginLanguageDomain, _, __version__
+from .flush import MIN_FREE, availableSize, cacheFlush, cacheSize, cfg, kernelMinFree, readMemInfo, readNumber, readProcesses
 
 
-def dropCache():
-	if cfg.sync.value:
-		system("sync")
-		print("[CacheFlush] sync")
-	if cfg.type.value == "1":   # free pagecache
-		system("echo 1 > /proc/sys/vm/drop_caches")
-		print("[CacheFlush] free pagecache")
-	elif cfg.type.value == "2":  # free dentries and inodes
-		system("echo 2 > /proc/sys/vm/drop_caches")
-		print("[CacheFlush] free dentries and inodes")
-	elif cfg.type.value == "3":  # free pagecache, dentries and inodes
-		system("echo 3 > /proc/sys/vm/drop_caches")
-		print("[CacheFlush] free pagecache, dentries and inodes")
+class CacheFlushSetup(Setup):
+	def __init__(self, session):
+		# The language domain without a keyword: updatepot.sh searches the sources for its assignment.
+		Setup.__init__(self, session, "CacheFlush", "Extensions/CacheFlush", PluginLanguageDomain)
+		self["key_yellow"] = StaticText(_("Info"))
+		self["key_blue"] = StaticText(_("Clear Now"))
+		self["key_info"] = StaticText(_("INFO"))  # Shown by skins that have a place for it.
+		self["cacheFlushActions"] = HelpableActionMap(self, ["ColorActions", "InfoActions"], {
+			"info": (self.openAbout, _("About CacheFlush")),
+			"yellow": (self.openInfo, _("Show the memory of the box")),
+			"blue": (self.flush, _("Clear the cache now"))
+		}, prio=-1)
+
+	def keySave(self):
+		session = self.session  # The screen may be gone after saving.
+		Setup.keySave(self)
+		cacheFlush.start(session)
+
+	def openAbout(self):
+		self.session.open(CacheFlushAbout)
+
+	def openInfo(self):
+		self.session.open(CacheFlushInfo)
+
+	def flush(self):
+		cacheFlush.flush(self.flushed)
+
+	def flushed(self, title, text):
+		if getattr(self, "execing", False):  # Not closed in the meantime.
+			self.session.open(MessageBox, f"{title}\n\n{text}", MessageBox.TYPE_INFO, timeout=10)
 
 
-def getMinFreeKbytes():
-	for line in open('/proc/sys/vm/min_free_kbytes', 'r'):
-		line = line.strip()
-	print("[CacheFlush] min_free_kbytes is %s kB" % line)
-	return line
-
-
-def setMinFreeKbytes(size):
-	system("echo %d > /proc/sys/vm/min_free_kbytes" % (size))
-	print("[CacheFlush] set min_free_kbytes to %d kB" % size)
-
-
-class CacheFlushSetupMenu(Screen, ConfigListScreen):
+class CacheFlushInfo(Screen, HelpableScreen):
+	ROWS = 15  # Rows of one column, there are two of them.
 
 	skin = """
-	<screen name="CacheFlush" position="center,center" size="500,315" title="" backgroundColor="#31000000" >
-		<widget name="config" position="10,10" size="480,200" zPosition="1" transparent="0" backgroundColor="#31000000" scrollbarMode="showOnDemand" />
-		<ePixmap pixmap="skin_default/div-h.png" position="0,223" zPosition="2" size="500,2" />
-		<widget name="min_free_kb" font="Regular;18" position="10,225" size="480,25" zPosition="2" valign="center" backgroundColor="#31000000" transparent="1" />
-		<widget name="memory" position="10,245" zPosition="2" size="480,24" valign="center" halign="left" font="Regular;20" transparent="1" foregroundColor="white" />
-		<widget name="slide" position="10,270" zPosition="2" borderWidth="1" size="480,8" backgroundColor="dark" />
-		<ePixmap pixmap="skin_default/div-h.png" position="0,283" zPosition="2" size="500,2" />
-		<widget name="key_red" position="0,287" zPosition="2" size="120,30" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="red" />
-		<widget name="key_green" position="120,287" zPosition="2" size="120,30" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="green" />
-		<widget name="key_yellow" position="240,287" zPosition="2" size="120,30" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="yellow" />
-		<widget name="key_blue" position="360,287" zPosition="2" size="120,30" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="blue" />
+	<screen name="CacheFlushInfo" position="center,center" size="900,600" resolution="1280,720" title="CacheFlush Info">
+		<widget name="names" position="20,10" size="330,150" font="Regular;22" />
+		<widget name="values" position="350,10" size="180,150" font="Regular;22" halign="right" />
+		<widget name="hint" position="560,10" size="320,115" font="Regular;18" />
+		<widget source="key_info" render="Label" position="560,130" size="320,30" font="Regular;18" valign="center" />
+		<widget name="usage" position="20,170" size="860,16" borderWidth="1" borderColor="#808080" />
+		<widget name="names1" position="20,200" size="240,345" font="Regular;18" />
+		<widget name="values1" position="260,200" size="180,345" font="Regular;18" halign="right" />
+		<widget name="names2" position="460,200" size="240,345" font="Regular;18" />
+		<widget name="values2" position="700,200" size="180,345" font="Regular;18" halign="right" />
+		<eLabel position="20,588" size="180,4" backgroundColor="#c00000" />
+		<eLabel position="210,588" size="180,4" backgroundColor="#00a000" />
+		<eLabel position="400,588" size="180,4" backgroundColor="#c0a000" />
+		<eLabel position="590,588" size="180,4" backgroundColor="#0050d0" />
+		<widget source="key_red" render="Label" position="20,553" size="180,32" font="Regular;20" halign="center" valign="center" />
+		<widget source="key_green" render="Label" position="210,553" size="180,32" font="Regular;20" halign="center" valign="center" />
+		<widget source="key_yellow" render="Label" position="400,553" size="180,32" font="Regular;20" halign="center" valign="center" />
+		<widget name="page" position="780,553" size="100,32" font="Regular;20" halign="right" valign="center" />
+		<widget source="key_blue" render="Label" position="590,553" size="180,32" font="Regular;20" halign="center" valign="center" />
 	</screen>"""
 
 	def __init__(self, session):
 		Screen.__init__(self, session)
+		HelpableScreen.__init__(self)
+		self.page = 0
+		self.view = 0
+		self.views = [  # Name on the yellow button, rows
+			(_("Kernel"), self.kernelRows),
+			(_("Programs"), self.programRows),
+			(_("History"), self.historyRows)
+		]
+		self.setTitle(f"{_('CacheFlush Info')}  {__version__}")
+		for name in ("names", "values", "names1", "values1", "names2", "values2", "page"):
+			self[name] = Label()
+		self["hint"] = Label()
+		self["usage"] = ProgressBar()
+		self["key_info"] = StaticText(f"{_('INFO')}: {_('About CacheFlush')}")
+		self["key_red"] = StaticText(_("Cancel"))
+		self["key_green"] = StaticText(_("Refresh"))
+		self["key_yellow"] = StaticText()
+		self["key_blue"] = StaticText(_("Clear Now"))
+		self["actions"] = HelpableActionMap(self, ["OkCancelActions", "ColorActions", "DirectionActions", "InfoActions"], {
+			"info": (self.openAbout, _("About CacheFlush")),
+			"cancel": (self.close, _("Cancel")),
+			"red": (self.close, _("Cancel")),
+			"ok": (self.refresh, _("Refresh")),
+			"green": (self.refresh, _("Refresh")),
+			"yellow": (self.nextView, _("Kernel, programs or history")),
+			"blue": (self.flush, _("Clear the cache now")),
+			"up": (self.previousPage, _("Previous page")),
+			"left": (self.previousPage, _("Previous page")),
+			"down": (self.nextPage, _("Next page")),
+			"right": (self.nextPage, _("Next page"))
+		}, prio=-1)
+		self.onLayoutFinish.append(self.refresh)
 
-		self.onChangedEntry = []
-		self.list = []
-		ConfigListScreen.__init__(self, self.list, session=session, on_change=self.changedEntry)
-		self.setup_title = _("Setup CacheFlush")
-		self["actions"] = ActionMap(["SetupActions", "ColorActions"],
-			{
-				"cancel": self.keyCancel,
-				"green": self.keySave,
-				"ok": self.keySave,
-				"red": self.keyCancel,
-				"blue": self.freeMemory,
-				"yellow": self.memoryInfo,
-			}, -2)
+	def openAbout(self):
+		self.session.open(CacheFlushAbout)
 
-		self["key_green"] = Label(_("Save"))
-		self["key_red"] = Label(_("Cancel"))
-		self["key_blue"] = Label(_("Clear Now"))
-		self["key_yellow"] = Label(_("Info"))
+	def nextView(self):
+		self.view = (self.view + 1) % len(self.views)
+		self.page = 0
+		self.refresh()
 
-		self["slide"] = ProgressBar()
-		self["slide"].setValue(100)
-		self["slide"].hide()
-		self["memory"] = Label()
-		self["min_free_kb"] = Label(_("Uncached memory: %s kB,   ( default: %s kB )") % (getMinFreeKbytes(), str(cfg.free_default.value)))
+	def previousPage(self):
+		self.page -= 1
+		self.refresh()
 
-		self.runSetup()
-		self.onLayoutFinish.append(self.layoutFinished)
+	def nextPage(self):
+		self.page += 1
+		self.refresh()
 
-	def layoutFinished(self):
-		self.setTitle(_("Setup CacheFlush") + "  " + VERSION)
-		self["memory"].setText(self.getMemory(ALL))
+	def flush(self):
+		cacheFlush.flush(self.flushed)
 
-	def runSetup(self):
-		self.list = [getConfigListEntry(_("Enable CacheFlush"), cfg.enable)]
-		if cfg.enable.value:
-			autotext = _("Auto timeout")
-			timetext = _("Time of info message")
-			if not NGETTEXT:
-				autotext = _("Auto timeout (5-150min)")
-				timetext = _("Time of info message (1-10sec)")
-			self.list.extend((
-				getConfigListEntry(_("Cache drop type"), cfg.type),
-				getConfigListEntry(_("Clean \"dirty\" cache too"), cfg.sync),
-				getConfigListEntry(autotext, cfg.timeout),
-				getConfigListEntry(_("Show info on screen"), cfg.scrinfo),
-				getConfigListEntry(timetext, cfg.timescrinfo),
-				getConfigListEntry(_("Display plugin in"), cfg.where),
-			))
-		self.list.extend((getConfigListEntry(_("Uncached memory size"), cfg.uncached),))
+	def flushed(self, title, text):
+		if getattr(self, "instance", None):  # Not closed in the meantime.
+			self.refresh()
+			self["hint"].setText(f"{title}\n{text}")
 
-		self["config"].list = self.list
-		self["config"].setList(self.list)
+	def refresh(self):
+		mem = readMemInfo()
+		total = mem.get("MemTotal", 0)
+		if not total:
+			return
+		available = availableSize(mem)
+		used = 100 * (total - available) // total
+		summary = [(_("Memory:"), total), (_("Used:"), total - available), (_("Cache:"), cacheSize(mem)), (_("Available:"), available), (_("Free:"), mem.get("MemFree", 0))]
+		self["names"].setText("\n".join([name for name, _size in summary]))
+		self["values"].setText("\n".join([f"{size // 1024} {_('MB')}" for _name, size in summary]))
+		color = 0x20B040
+		if used >= 90:
+			color = 0xE02020
+		elif used >= 75:
+			color = 0xE0C000
+		self["usage"].instance.setForegroundColor(gRGB(color))
+		self["usage"].setValue(used)
 
-	def keySave(self):
-		for x in self["config"].list:
-			x[1].save()
-#		configfile.save()
-		self.setUncachedMemory()
-		self.close()
+		hint, rows = self.views[self.view][1](mem)
+		self["hint"].setText(hint)
+		self["key_yellow"].setText(self.views[(self.view + 1) % len(self.views)][0])
+		pages = max(0, len(rows) - 1) // (2 * self.ROWS) + 1
+		self.page %= pages
+		first = self.page * 2 * self.ROWS
+		for column in (1, 2):
+			part = rows[first:first + self.ROWS]
+			first += self.ROWS
+			self[f"names{column}"].setText("\n".join([row[0] for row in part]))
+			self[f"values{column}"].setText("\n".join([row[1] for row in part]))
+		self["page"].setText(f"{self.page + 1} / {pages}")
 
-	def keyCancel(self):
-		for x in self["config"].list:
-			x[1].cancel()
-		self.close()
+	def kernelRows(self, mem):
+		rows = [("min_free_kbytes", f"{readNumber(MIN_FREE)} kB"), (f"min_free_kbytes ({_('Default')})", f"{kernelMinFree()} kB")]
+		rows += [(name, str(size) if name.startswith("HugePages_") else f"{size} kB") for name, size in mem.items()]
+		return _("The cache is no lost memory: the kernel frees it when a program needs memory."), rows
 
-	def keyLeft(self):
-		ConfigListScreen.keyLeft(self)
-		if self["config"].getCurrent()[1] == cfg.enable:
-			self.runSetup()
+	def programRows(self, mem):
+		rows = [(name, f"{size / 1024:.1f} {_('MB')}") for size, name in readProcesses()]
+		return _("Memory of the running programs. Shared libraries are counted in each of them."), rows
 
-	def keyRight(self):
-		ConfigListScreen.keyRight(self)
-		if self["config"].getCurrent()[1] == cfg.enable:
-			self.runSetup()
-
-	def changedEntry(self):
-		for x in self.onChangedEntry:
-			x()
-
-	def freeMemory(self):
-		dropCache()
-		self["memory"].setText(self.getMemory(ALL))
-
-	def getMemory(self, par=0x01):
-		try:
-			mm = mu = mf = 0
-			for line in open('/proc/meminfo', 'r'):
-				line = line.strip()
-				if "MemTotal:" in line:
-					line = line.split()
-					mm = int(line[1])
-				if "MemFree:" in line:
-					line = line.split()
-					mf = int(line[1])
-					break
-			mu = mm - mf
-			self["memory"].setText("")
-			self["slide"].hide()
-			memory = ""
-			if par & 0x01:
-				memory += "".join((_("Memory:"), " %d " % (mm / 1024), _("MB"), "  "))
-			if par & 0x02:
-				memory += "".join((_("Used:"), " %.2f%s" % (100. * mu / mm, '%'), "  "))
-			if par & 0x04:
-				memory += "".join((_("Free:"), " %.2f%s" % (100. * mf / mm, '%')))
-			if par & 0x10:
-				self["slide"].setValue(int(100.0 * mu / mm + 0.25))
-				self["slide"].show()
-			return memory
-		except Exception as e:
-			print("[CacheFlush] getMemory FAIL:", e)
-			return ""
-
-	def memoryInfo(self):
-		self.session.openWithCallback(self.afterInfo, CacheFlushInfoScreen)
-
-	def afterInfo(self, answer=False):
-		self["memory"].setText(self.getMemory(ALL))
-
-	def setUncachedMemory(self):
-		if cfg.uncached.value == "0":
-			setMinFreeKbytes(cfg.free_default.value)
-		else:
-			setMinFreeKbytes(int(cfg.uncached.value) * 1024)
+	def historyRows(self, mem):
+		rows = [(_("Time"), f"{_('Available')} / Enigma2")]
+		rows += [(time, f"{available // 1024} / {own // 1024} {_('MB')}") for time, available, own in reversed(cacheFlush.history)]
+		if not cfg.history.value:
+			return _("The history is switched off in the settings."), []
+		if cacheFlush.isFalling():
+			return _("The available memory keeps falling. Maybe a plugin does not free its memory."), rows
+		return _("One value every 10 minutes, for one day. It starts again after a restart of enigma2."), rows
 
 
-class CacheFlushAutoMain():
-	def __init__(self):
-		self.dialog = None
-		if cfg.free_default.value == 0:
-			cfg.free_default.value = int(getMinFreeKbytes())
-			cfg.free_default.save()
-
-	def startCacheFlush(self, session):
-		self.dialog = session.instantiateDialog(CacheFlushAutoScreen)
-		self.makeShow()
-
-	def makeShow(self):
-		if cfg.scrinfo.value:
-			self.dialog.show()
-		else:
-			self.dialog.hide()
-
-
-CacheFlushAuto = CacheFlushAutoMain()
-
-
-class CacheFlushAutoScreen(Screen):
-	if HD:
-		skin = """<screen name="CacheFlushAutoScreen" position="830,130" zPosition="10" size="250,30" title="CacheFlush Status" backgroundColor="#31000000" >
-				<widget name="message_label" font="Regular;24" position="0,0" zPosition="2" valign="center" halign="center" size="250,30" backgroundColor="#31000000" transparent="1" />
-			</screen>"""
-	else:
-		skin = """<screen name="CacheFlushAutoScreen" position="550,50" zPosition="10" size="150,20" title="CacheFlush Status" backgroundColor="#31000000" >
-				<widget name="message_label" font="Regular;16" position="0,0" zPosition="2" valign="center" halign="center" size="150,20" backgroundColor="#31000000" transparent="1" />
-			</screen>"""
+class CacheFlushAbout(Screen, HelpableScreen):
+	skin = """
+	<screen name="CacheFlushAbout" position="center,center" size="900,440" resolution="1280,720" title="About CacheFlush">
+		<widget name="names" position="20,10" size="220,370" font="Regular;22" />
+		<widget name="values" position="250,10" size="630,370" font="Regular;22" />
+		<eLabel position="20,428" size="180,4" backgroundColor="#c00000" />
+		<widget source="key_red" render="Label" position="20,393" size="180,32" font="Regular;20" halign="center" valign="center" />
+	</screen>"""
 
 	def __init__(self, session):
 		Screen.__init__(self, session)
-		self.skin = CacheFlushAutoScreen.skin
-		self['message_label'] = Label(_("Starting"))
-		self.CacheFlushTimer = eTimer()
-		self.CacheFlushTimer.timeout.get().append(self.__makeWhatYouNeed)
-		self.showTimer = eTimer()
-		self.showTimer.timeout.get().append(self.__endShow)
-		self.state = None
-		self.onLayoutFinish.append(self.__chckState)
-		self.onShow.append(self.__startsuspend)
-		self.__setUncachedMemory()
-
-	def __startsuspend(self):
-		self.setTitle(_("CacheFlush Status"))
-		self.showTimer.start(int(cfg.timescrinfo.value) * 1000)
-
-	def __chckState(self):
-		if self.instance and self.state is None:
-			if cfg.enable.value:
-				self['message_label'].setText(_("Started"))
-			else:
-				self['message_label'].setText(_("Stopped"))
-			self.state = cfg.enable.value
-			if cfg.scrinfo.value and CacheFlushAuto.dialog is not None:
-				CacheFlushAuto.dialog.show()
-		self.CacheFlushTimer.start(int(cfg.timeout.value) * 60000)
-
-	def __makeWhatYouNeed(self):
-		self.__chckState()
-		if cfg.enable.value:
-			dropCache()
-			if self.instance:
-				self['message_label'].setText(_("Mem cleared"))
-				if cfg.scrinfo.value and CacheFlushAuto.dialog is not None:
-					CacheFlushAuto.dialog.show()
-
-	def __endShow(self):
-		CacheFlushAuto.dialog.hide()
-
-	def __setUncachedMemory(self):
-		if cfg.uncached.value != "0":
-			setMinFreeKbytes(int(cfg.uncached.value) * 1024)
-
-
-class CacheFlushInfoScreen(Screen):
-	if HD:
-		skin = """<screen name="CacheFlushInfoScreen" position="center,center" zPosition="2" size="620,550" title="CacheFlush Info" backgroundColor="#31000000" >
-				<widget name="lmemtext" font="Regular;16" position="10,10" size="140,504" zPosition="2" valign="top" halign="left" backgroundColor="#31000000" transparent="1" />
-				<widget name="lmemvalue" font="Regular;16" position="150,10" size="100,504" zPosition="2" valign="top" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="rmemtext" font="Regular;16" position="370,10" size="140,504" zPosition="2" valign="top" halign="left" backgroundColor="#31000000" transparent="1" />
-				<widget name="rmemvalue" font="Regular;16" position="510,10" size="100,504" zPosition="2" valign="top" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="pfree" position="240,115" size="70,20" font="Regular;14" zPosition="3" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="pused" position="240,390" size="70,20" font="Regular;14" zPosition="3" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="slide" position="320,10" size="18,500" render="Progress" zPosition="3" borderWidth="1" orientation="orBottomToTop" />
-				<ePixmap pixmap="skin_default/div-h.png" position="0,519" zPosition="2" size="620,2" />
-				<widget name="key_red" position="10,522" zPosition="2" size="130,28" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="red" />
-				<widget name="key_green" position="130,522" zPosition="2" size="130,28" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="green" />
-				<widget name="key_blue" position="390,522" zPosition="2" size="130,28" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="blue" />
-			</screen>"""
-	else:
-		skin = """<screen name="CacheFlushInfoScreen" position="center,50" zPosition="2" size="540,500" title="CacheFlush Info" backgroundColor="#31000000" >
-				<widget name="lmemtext" font="Regular;16" position="10,10" size="120,500" zPosition="2" valign="top" halign="left" backgroundColor="#31000000" transparent="1" />
-				<widget name="lmemvalue" font="Regular;16" position="130,10" size="80,500" zPosition="2" valign="top" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="rmemtext" font="Regular;16" position="330,10" size="120,500" zPosition="2" valign="top" halign="left" backgroundColor="#31000000" transparent="1" />
-				<widget name="rmemvalue" font="Regular;16" position="450,10" size="80,500" zPosition="2" valign="top" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="pfree" position="200,100" size="70,20" font="Regular;14" zPosition="3" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="pused" position="200,370" size="70,20" font="Regular;14" zPosition="3" halign="right" backgroundColor="#31000000" transparent="1" />
-				<widget name="slide" position="280,10" size="18,445" render="Progress" zPosition="3" borderWidth="1" orientation="orBottomToTop" />
-				<ePixmap pixmap="skin_default/div-h.png" position="0,465" zPosition="2" size="540,2" />
-				<widget name="key_red" position="10,472" zPosition="2" size="130,28" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="red" />
-				<widget name="key_green" position="130,472" zPosition="2" size="130,28" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="green" />
-				<widget name="key_blue" position="390,472" zPosition="2" size="130,28" valign="center" halign="center" font="Regular;22" transparent="1" foregroundColor="blue" />
-			</screen>"""
-
-	def __init__(self, session):
-		Screen.__init__(self, session)
-		self.setup_title = _("CacheFlush Info")
-		self["actions"] = ActionMap(["SetupActions", "ColorActions"],
-			{
-				"cancel": self.cancel,
-				"blue": self.freeMemory,
-				"green": self.getMemInfo,
-			}, -2)
-
-		self["key_red"] = Label(_("Cancel"))
-		self["key_green"] = Label(_("Refresh"))
-		self["key_blue"] = Label(_("Clear Now"))
-
-		self['lmemtext'] = Label()
-		self['lmemvalue'] = Label()
-		self['rmemtext'] = Label()
-		self['rmemvalue'] = Label()
-		self['pfree'] = Label()
-		self['pused'] = Label()
-
-		self["slide"] = ProgressBar()
-		self["slide"].setValue(100)
-
-		self.setTitle(_("CacheFlush Info") + "  " + VERSION)
-		self.onLayoutFinish.append(self.getMemInfo)
-
-	def getMemInfo(self):
-		try:
-			ltext = rtext = ""
-			lvalue = rvalue = ""
-			mem = 0
-			free = 0
-			i = 0
-			for line in open('/proc/meminfo', 'r'):
-				(name, size, units) = line.strip().split()
-				if name.find("MemTotal") != -1:
-					mem = int(size)
-				if name.find("MemFree") != -1:
-					free = int(size)
-				if i < 28:
-					ltext += "".join((name, "\n"))
-					lvalue += "".join((size, " ", units, "\n"))
-				else:
-					rtext += "".join((name, "\n"))
-					rvalue += "".join((size, " ", units, "\n"))
-				i += 1
-			self['lmemtext'].setText(ltext)
-			self['lmemvalue'].setText(lvalue)
-			self['rmemtext'].setText(rtext)
-			self['rmemvalue'].setText(rvalue)
-
-			self["slide"].setValue(int(100.0 * (mem - free) / mem + 0.25))
-			self['pfree'].setText("%.1f %s" % (100. * free / mem, '%'))
-			self['pused'].setText("%.1f %s" % (100. * (mem - free) / mem, '%'))
-
-		except Exception as e:
-			print("[CacheFlush] getMemory FAIL:", e)
-
-	def freeMemory(self):
-		dropCache()
-		self.getMemInfo()
-
-	def cancel(self):
-		self.close()
+		HelpableScreen.__init__(self)
+		self.setTitle(_("About CacheFlush"))
+		lines = [
+			(_("Version"), __version__),
+			(_("License"), "GNU GPL 2+"),
+			("", ""),
+			(_("Authors"), "shamann, ims (2012, ClearMem)"),
+			(_("Idea"), "moulikpeta"),
+			(_("Contributors"), "Dima73, persianpros, Captain, jbleyel,"),
+			("", "popking159, Masta2002"),
+			("", ""),
+			(_("Translators"), "ims (cs), Masta2002 (de), Orlandox (fi),"),
+			("", "Vytenis P. (lt), Dima73 (ru), shamann (sk),"),
+			("", "vovan43 (uk), jack2015 (zh_CN)"),
+			("", ""),
+			(_("Source code"), "github.com/oe-alliance-plugins/CacheFlush")
+		]
+		self["names"] = Label("\n".join([line[0] for line in lines]))
+		self["values"] = Label("\n".join([line[1] for line in lines]))
+		self["key_red"] = StaticText(_("Close"))
+		self["actions"] = HelpableActionMap(self, ["OkCancelActions", "ColorActions"], {
+			"ok": (self.close, _("Close")),
+			"cancel": (self.close, _("Close")),
+			"red": (self.close, _("Close"))
+		}, prio=-1)
