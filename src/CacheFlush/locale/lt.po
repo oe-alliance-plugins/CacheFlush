@@ -1,0 +1,258 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: CacheFlush\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 17:26+0100\n"
+"PO-Revision-Date: \n"
+"Last-Translator: Vytenis P. <vyteniui@gmail.com>\n"
+"Language-Team: Vytenis P. vyteniui@gmail.com\n"
+"Language: lt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Poedit 2.0.4\n"
+
+#, python-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d minutė"
+msgstr[1] "%d minutės"
+msgstr[2] "%d minučių"
+
+#, python-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d sekundė"
+msgstr[1] "%d sekundės"
+msgstr[2] "%d sekundžių"
+
+msgid "About CacheFlush"
+msgstr ""
+
+msgid "Authors"
+msgstr ""
+
+msgid "Auto timeout"
+msgstr "Autopaleidimas už"
+
+msgid "Automatic cache flushing"
+msgstr "Automatinis talpyklos valymas"
+
+msgid "Available"
+msgstr ""
+
+msgid "Available:"
+msgstr ""
+
+msgid "Cache drop type"
+msgstr "Talpyklos valymo būdas"
+
+msgid "Cache:"
+msgstr ""
+
+msgid "CacheFlush Info"
+msgstr "CacheFlush informacija"
+
+msgid "Cancel"
+msgstr "Atšaukti"
+
+msgid "Clean \"dirty\" cache too"
+msgstr "Valyti ir \"nešvarią\" talpyklą"
+
+msgid "Clear Now"
+msgstr "Valyti dabar"
+
+msgid "Clear by free memory"
+msgstr ""
+
+msgid "Clear every time, or only when less than this part of the memory is free."
+msgstr ""
+
+msgid "Clear the cache now"
+msgstr ""
+
+msgid "Clearing failed"
+msgstr ""
+
+msgid "Clears the cache of the kernel at regular intervals. Most boxes do not need this: the kernel frees the cache when memory is needed. It can help on old boxes with little memory or with driver problems."
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Contributors"
+msgstr ""
+
+msgid "Default"
+msgstr "Numatytasis"
+
+msgid "Display plugin in"
+msgstr "Rodyti įskiepį"
+
+msgid "Enable CacheFlush"
+msgstr "Įjungti CacheFlush"
+
+msgid "Free:"
+msgstr "Laisva:"
+
+msgid "History"
+msgstr ""
+
+msgid "How long the message is shown."
+msgstr ""
+
+msgid "INFO"
+msgstr ""
+
+msgid "Idea"
+msgstr ""
+
+msgid "Info"
+msgstr "Informacija"
+
+msgid "Kernel"
+msgstr ""
+
+msgid "Kernel, programs or history"
+msgstr ""
+
+msgid "Leave out the automatic run while a recording or timeshift is active."
+msgstr ""
+
+msgid "License"
+msgstr ""
+
+#, python-format
+msgid "Little memory left: %d MB"
+msgstr ""
+
+msgid "MB"
+msgstr "MB"
+
+msgid "Mem cleared"
+msgstr "Atmintis išvalyta"
+
+msgid "Memory of the running programs. Shared libraries are counted in each of them."
+msgstr ""
+
+msgid "Memory the kernel always keeps free (min_free_kbytes). Default leaves the value of the kernel unchanged. Only values that suit the memory of the box are offered."
+msgstr ""
+
+msgid "Memory:"
+msgstr "Atmintis:"
+
+msgid "Next page"
+msgstr ""
+
+msgid "Not during recording or timeshift"
+msgstr ""
+
+msgid "One value every 10 minutes, for one day. It starts again after a restart of enigma2."
+msgstr ""
+
+msgid "Pagecache: contents of files. Dentries and inodes: names and properties of files. Also used by the blue button."
+msgstr ""
+
+msgid "Previous page"
+msgstr ""
+
+msgid "Programs"
+msgstr ""
+
+msgid "Record the available memory and the memory of enigma2 for one day. The information page shows if the memory keeps falling. Also works when CacheFlush is off."
+msgstr ""
+
+msgid "Record the memory"
+msgstr ""
+
+msgid "Refresh"
+msgstr "Atnaujinti"
+
+msgid "Setup CacheFlush"
+msgstr "CacheFlush sąranka"
+
+msgid "Show a message when less than this part of the memory is available. Also works when CacheFlush is off."
+msgstr ""
+
+msgid "Show a short message after each automatic run."
+msgstr ""
+
+msgid "Show info on screen"
+msgstr "Rodyti informaciją ekrane"
+
+msgid "Show the memory of the box"
+msgstr ""
+
+msgid "Source code"
+msgstr ""
+
+msgid "The available memory keeps falling. Maybe a plugin does not free its memory."
+msgstr ""
+
+msgid "The cache is no lost memory: the kernel frees it when a program needs memory."
+msgstr ""
+
+msgid "The history is switched off in the settings."
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Time between two runs."
+msgstr ""
+
+msgid "Time of info message"
+msgstr "Pranešimo rodymo laikas"
+
+msgid "Translators"
+msgstr ""
+
+msgid "Uncached memory size"
+msgstr "Pagrindinės stminties dydis"
+
+msgid "Used:"
+msgstr "Naudojama:"
+
+msgid "Version"
+msgstr ""
+
+msgid "Warn about little memory"
+msgstr ""
+
+msgid "Where the plugin is shown. Used after a restart of enigma2."
+msgstr ""
+
+msgid "Write changed data to the disk first, so that more can be cleared. This can wake up a sleeping hard disk."
+msgstr ""
+
+msgid "always"
+msgstr ""
+
+#, python-format
+msgid "below %d%%"
+msgstr ""
+
+msgid "dentries and inodes"
+msgstr "dentry ir inode"
+
+msgid "event info"
+msgstr "įvykių meniu"
+
+msgid "extensions"
+msgstr "plėtiniuose"
+
+msgid "menu-system"
+msgstr "meniu - sistema"
+
+msgid "off"
+msgstr ""
+
+msgid "pagecache"
+msgstr "pagecache"
+
+msgid "pagecache, dentries and inodes"
+msgstr "pagecache, dentry ir inode"
+
+msgid "plugins"
+msgstr "įskiepiuose"

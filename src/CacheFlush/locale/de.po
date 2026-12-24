@@ -1,0 +1,260 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the CacheFlush package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: CacheFlush\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 17:26+0100\n"
+"PO-Revision-Date: 2026-12-24 17:00+0100\n"
+"Last-Translator: Masta2002\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d Minute"
+msgstr[1] "%d Minuten"
+
+#, python-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d Sekunde"
+msgstr[1] "%d Sekunden"
+
+msgid "About CacheFlush"
+msgstr "Über CacheFlush"
+
+msgid "Authors"
+msgstr "Autoren"
+
+msgid "Auto timeout"
+msgstr "Abstand"
+
+msgid "Automatic cache flushing"
+msgstr "Leert den Cache automatisch oder auf Knopfdruck"
+
+msgid "Available"
+msgstr "Verfügbar"
+
+msgid "Available:"
+msgstr "Verfügbar:"
+
+msgid "Cache drop type"
+msgstr "Was geleert wird"
+
+msgid "Cache:"
+msgstr "Cache:"
+
+msgid "CacheFlush Info"
+msgstr "CacheFlush-Info"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Clean \"dirty\" cache too"
+msgstr "Geänderte Daten vorher schreiben"
+
+msgid "Clear Now"
+msgstr "Jetzt leeren"
+
+msgid "Clear by free memory"
+msgstr "Leeren nach freiem Speicher"
+
+msgid "Clear every time, or only when less than this part of the memory is free."
+msgstr "Jedes Mal leeren oder nur, wenn weniger als dieser Anteil des Speichers frei ist."
+
+msgid "Clear the cache now"
+msgstr "Cache jetzt leeren"
+
+msgid "Clearing failed"
+msgstr "Leeren fehlgeschlagen"
+
+msgid "Clears the cache of the kernel at regular intervals. Most boxes do not need this: the kernel frees the cache when memory is needed. It can help on old boxes with little memory or with driver problems."
+msgstr "Leert den Cache des Kernels in festen Abständen. Die meisten Boxen brauchen das nicht: Der Kernel gibt den Cache frei, wenn Speicher gebraucht wird. Es kann bei alten Boxen mit wenig Speicher oder bei Treiberproblemen helfen."
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Contributors"
+msgstr "Mitwirkende"
+
+msgid "Default"
+msgstr "Standard"
+
+msgid "Display plugin in"
+msgstr "Plugin anzeigen in"
+
+msgid "Enable CacheFlush"
+msgstr "CacheFlush einschalten"
+
+msgid "Free:"
+msgstr "Frei:"
+
+msgid "History"
+msgstr "Verlauf"
+
+msgid "How long the message is shown."
+msgstr "Wie lange die Meldung angezeigt wird."
+
+msgid "INFO"
+msgstr "INFO"
+
+msgid "Idea"
+msgstr "Idee"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Kernel"
+msgstr "Kernel"
+
+msgid "Kernel, programs or history"
+msgstr "Kernel, Programme oder Verlauf"
+
+msgid "Leave out the automatic run while a recording or timeshift is active."
+msgstr "Den automatischen Durchlauf auslassen, solange eine Aufnahme oder Timeshift läuft."
+
+msgid "License"
+msgstr "Lizenz"
+
+#, python-format
+msgid "Little memory left: %d MB"
+msgstr "Nur noch wenig Speicher: %d MB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "Mem cleared"
+msgstr "Cache geleert"
+
+msgid "Memory of the running programs. Shared libraries are counted in each of them."
+msgstr "Speicher der laufenden Programme. Gemeinsam genutzte Bibliotheken zählen bei jedem mit."
+
+msgid "Memory the kernel always keeps free (min_free_kbytes). Default leaves the value of the kernel unchanged. Only values that suit the memory of the box are offered."
+msgstr "Speicher, den der Kernel immer frei hält (min_free_kbytes). Standard lässt den Wert des Kernels unverändert. Angeboten werden nur Werte, die zum Speicher der Box passen."
+
+msgid "Memory:"
+msgstr "Speicher:"
+
+msgid "Next page"
+msgstr "Nächste Seite"
+
+msgid "Not during recording or timeshift"
+msgstr "Nicht bei Aufnahme oder Timeshift"
+
+msgid "One value every 10 minutes, for one day. It starts again after a restart of enigma2."
+msgstr "Ein Wert alle 10 Minuten, für einen Tag. Nach einem Neustart von Enigma2 beginnt er neu."
+
+msgid "Pagecache: contents of files. Dentries and inodes: names and properties of files. Also used by the blue button."
+msgstr "Pagecache: Inhalte von Dateien. Dentries und Inodes: Namen und Eigenschaften von Dateien. Gilt auch für die blaue Taste."
+
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+msgid "Programs"
+msgstr "Programme"
+
+msgid "Record the available memory and the memory of enigma2 for one day. The information page shows if the memory keeps falling. Also works when CacheFlush is off."
+msgstr "Den verfügbaren Speicher und den von Enigma2 einen Tag lang aufzeichnen. Die Info-Seite zeigt, ob der Speicher stetig sinkt. Funktioniert auch, wenn CacheFlush aus ist."
+
+msgid "Record the memory"
+msgstr "Speicher aufzeichnen"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Setup CacheFlush"
+msgstr "CacheFlush einrichten"
+
+msgid "Show a message when less than this part of the memory is available. Also works when CacheFlush is off."
+msgstr "Eine Meldung anzeigen, wenn weniger als dieser Anteil des Speichers verfügbar ist. Funktioniert auch, wenn CacheFlush aus ist."
+
+msgid "Show a short message after each automatic run."
+msgstr "Nach jedem automatischen Durchlauf eine kurze Meldung anzeigen."
+
+msgid "Show info on screen"
+msgstr "Meldung anzeigen"
+
+msgid "Show the memory of the box"
+msgstr "Speicher der Box anzeigen"
+
+msgid "Source code"
+msgstr "Quellcode"
+
+msgid "The available memory keeps falling. Maybe a plugin does not free its memory."
+msgstr "Der verfügbare Speicher sinkt stetig. Vielleicht gibt ein Plugin seinen Speicher nicht frei."
+
+msgid "The cache is no lost memory: the kernel frees it when a program needs memory."
+msgstr "Der Cache ist kein verlorener Speicher: Der Kernel gibt ihn frei, sobald ein Programm Speicher braucht."
+
+msgid "The history is switched off in the settings."
+msgstr "Der Verlauf ist in den Einstellungen ausgeschaltet."
+
+msgid "Time"
+msgstr "Uhrzeit"
+
+msgid "Time between two runs."
+msgstr "Zeit zwischen zwei Durchläufen."
+
+msgid "Time of info message"
+msgstr "Anzeigedauer der Meldung"
+
+msgid "Translators"
+msgstr "Übersetzer"
+
+msgid "Uncached memory size"
+msgstr "Freie Speicherreserve"
+
+msgid "Used:"
+msgstr "Belegt:"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Warn about little memory"
+msgstr "Bei wenig Speicher warnen"
+
+msgid "Where the plugin is shown. Used after a restart of enigma2."
+msgstr "Wo das Plugin angezeigt wird. Gilt nach einem Neustart von Enigma2."
+
+msgid "Write changed data to the disk first, so that more can be cleared. This can wake up a sleeping hard disk."
+msgstr "Geänderte Daten zuerst auf den Datenträger schreiben, damit mehr geleert werden kann. Das kann eine schlafende Festplatte aufwecken."
+
+msgid "always"
+msgstr "immer"
+
+#, python-format
+msgid "below %d%%"
+msgstr "unter %d%%"
+
+msgid "dentries and inodes"
+msgstr "Dateinamen und -eigenschaften (Dentries, Inodes)"
+
+msgid "event info"
+msgstr "EPG-Info"
+
+msgid "extensions"
+msgstr "Erweiterungsmenü"
+
+msgid "menu-system"
+msgstr "Systemmenü"
+
+msgid "off"
+msgstr "aus"
+
+msgid "pagecache"
+msgstr "Dateiinhalte (Pagecache)"
+
+msgid "pagecache, dentries and inodes"
+msgstr "beides (Pagecache, Dentries, Inodes)"
+
+msgid "plugins"
+msgstr "Erweiterungsliste"
